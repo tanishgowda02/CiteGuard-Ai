@@ -30,3 +30,24 @@ Ran `python evals/run_eval.py` on `data/apextech_policy.pdf`:
 4. Add `GEMINI_API_KEY=your_key_here` to `.env`
 5. `python src/ingest.py`
 6. `python -m streamlit run streamlit_app.py`
+
+## Run with Docker (FastAPI Backend)
+
+You can run the CiteGuard FastAPI backend inside a container without installing Python dependencies locally.
+
+### 1. Build the image
+```bash
+docker build -t citeguard-api .
+```
+
+### 2. Run the container
+Make sure your `.env` file contains `GEMINI_API_KEY=...`, then run:
+```bash
+docker run --rm -p 8000:8000 --env-file .env citeguard-api
+```
+
+### 3. Verify endpoints
+- Health check: `http://127.0.0.1:8000/health`
+- Interactive Swagger docs: `http://127.0.0.1:8000/docs` (`GET /health`, `POST /ask`, `POST /upload`)
+
+> **Note:** `.dockerignore` excludes `.env`, `.venv/`, and local `chroma_db/` so secrets and local files are never baked into the image.
