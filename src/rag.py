@@ -9,7 +9,18 @@ CHROMA_PATH = "chroma_db"
 COLLECTION_NAME = "citeguard_docs"
 MODEL_NAME = "gemini-3.5-flash-lite"
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+def _get_api_key() -> str | None:
+    key = os.getenv("GEMINI_API_KEY")
+    if key:
+        return key
+    try:
+        import streamlit as st
+        return st.secrets.get("GEMINI_API_KEY")
+    except Exception:
+        return None
+
+
+client = genai.Client(api_key=_get_api_key())
 chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
 
 
